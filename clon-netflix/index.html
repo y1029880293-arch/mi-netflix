@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cloneflix Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #141414; color: white; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; overflow-x: hidden; }
+        .hero-gradient { background: linear-gradient(to top, #141414, transparent); }
+        .movie-card { transition: transform 0.3s ease; }
+        .movie-card:hover { transform: scale(1.05); z-index: 10; }
+        /* Ocultar scrollbar pero mantener funcionalidad */
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Estilo para el reproductor (Modal) */
+        #video-modal { display: none; }
+        #video-modal.active { display: flex; }
+    </style>
+</head>
+<body>
+
+    <nav class="fixed top-0 w-full z-50 flex items-center justify-between px-6 py-4 bg-gradient-to-b from-black to-transparent">
+        <h1 class="text-red-600 text-3xl font-bold tracking-tighter">CLONEFLIX</h1>
+    </nav>
+
+    <header class="relative h-[70vh] w-full flex items-end pb-20 px-12">
+        <img src="https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070" class="absolute inset-0 w-full h-full object-cover -z-10" alt="Hero">
+        <div class="absolute inset-0 hero-gradient -z-10"></div>
+        <div class="max-w-xl">
+            <h2 class="text-5xl font-bold mb-4">Mi Proyecto Maestro</h2>
+            <button onclick="abrirReproductor('https://www.youtube.com/embed/dQw4w9WgXcQ')" class="bg-white text-black px-8 py-2 rounded font-bold hover:bg-gray-300 flex items-center gap-2">
+                <span>▶</span> Reproducir
+            </button>
+        </div>
+    </header>
+
+    <main class="px-12 py-8">
+        <h3 class="text-xl font-semibold mb-4 text-gray-200">Continuar viendo</h3>
+        <div id="movie-grid" class="flex gap-4 overflow-x-auto scrollbar-hide py-4">
+            </div>
+    </main>
+
+    <div id="video-modal" class="fixed inset-0 z-[100] bg-black bg-opacity-90 items-center justify-center p-4">
+        <div class="relative w-full max-w-4xl aspect-video bg-black shadow-2xl">
+            <button onclick="cerrarReproductor()" class="absolute -top-10 right-0 text-white text-3xl hover:text-red-500 transition">&times; Cerrar</button>
+            
+            <iframe id="video-frame" class="w-full h-full" src="" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script>
+        // BASE DE DATOS LOCAL (Agrega tus links de YouTube o Drive aquí)
+        // Nota: Si usas YouTube, el link debe ser /embed/ID_DEL_VIDEO
+        const misPeliculas = [
+            { id: 1, titulo: "Mi Cortometraje", video: "https://www.youtube.com/embed/dQw4w9WgXcQ", img: "https://picsum.photos/id/10/300/450" },
+            { id: 2, titulo: "Serie Web 1", video: "https://www.youtube.com/embed/dQw4w9WgXcQ", img: "https://picsum.photos/id/20/300/450" },
+            { id: 3, titulo: "Detrás de cámaras", video: "https://www.youtube.com/embed/dQw4w9WgXcQ", img: "https://picsum.photos/id/30/300/450" },
+            { id: 4, titulo: "Trailer Oficial", video: "https://www.youtube.com/embed/dQw4w9WgXcQ", img: "https://picsum.photos/id/40/300/450" },
+            { id: 5, titulo: "Entrevista", video: "https://www.youtube.com/embed/dQw4w9WgXcQ", img: "https://picsum.photos/id/50/300/450" }
+        ];
+
+        const grid = document.getElementById('movie-grid');
+        const modal = document.getElementById('video-modal');
+        const iframe = document.getElementById('video-frame');
+
+        // Generar las películas dinámicamente
+        misPeliculas.forEach(peli => {
+            const card = document.createElement('div');
+            card.className = "movie-card min-w-[220px] h-[330px] bg-gray-900 rounded-lg cursor-pointer overflow-hidden flex-shrink-0 relative group";
+            card.innerHTML = `
+                <img src="${peli.img}" class="w-full h-full object-cover" alt="${peli.titulo}">
+                <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 flex items-center justify-center transition">
+                    <span class="text-white opacity-0 group-hover:opacity-100 text-4xl">▶</span>
+                </div>
+            `;
+            // AL HACER CLIC: Abrimos el video
+            card.onclick = () => abrirReproductor(peli.video);
+            grid.appendChild(card);
+        });
+
+        // FUNCIONES DEL REPRODUCTOR
+        function abrirReproductor(url) {
+            iframe.src = url + "?autoplay=1"; // Agregamos autoplay para que sea pro
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Evita que se mueva el fondo
+        }
+
+        function cerrarReproductor() {
+            modal.classList.remove('active');
+            iframe.src = ""; // Detenemos el video al cerrar
+            document.body.style.overflow = 'auto';
+        }
+
+        // Cerrar al hacer clic fuera del video
+        modal.onclick = (e) => {
+            if(e.target === modal) cerrarReproductor();
+        }
+    </script>
+</body>
+</html>
